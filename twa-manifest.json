@@ -1,0 +1,43 @@
+{
+  "packageId": "app.kenji.assistant",
+  "host": "ais-pre-cwiug3ut2x2xj365bh35r2-156919695677.europe-west2.run.app",
+  "name": "Kenji",
+  "launcherName": "Kenji",
+  "display": "standalone",
+  "themeColor": "#000000",
+  "navigationColor": "#000000",
+  "navigationColorDark": "#000000",
+  "navigationDividerColor": "#000000",
+  "navigationDividerColorDark": "#000000",
+  "backgroundColor": "#000000",
+  "enableNotifications": true,
+  "startUrl": "/",
+  "iconUrl": "https://ais-pre-cwiug3ut2x2xj365bh35r2-156919695677.europe-west2.run.app/pwa-512x512.png",
+  "maskableIconUrl": "https://ais-pre-cwiug3ut2x2xj365bh35r2-156919695677.europe-west2.run.app/pwa-maskable-512x512.png",
+  "splashScreenFadeOutDuration": 300,
+  "appVersionName": "1.0.0",
+  "appVersionCode": 1,
+  "shortcuts": [
+    {
+      "name": "Play Uno",
+      "shortName": "Uno",
+      "url": "https://ais-pre-cwiug3ut2x2xj365bh35r2-156919695677.europe-west2.run.app/?view=uno",
+      "chosenIconUrl": "https://ais-pre-cwiug3ut2x2xj365bh35r2-156919695677.europe-west2.run.app/pwa-192x192.png"
+    },
+    {
+      "name": "Alarms & Timers",
+      "shortName": "Alarms",
+      "url": "https://ais-pre-cwiug3ut2x2xj365bh35r2-156919695677.europe-west2.run.app/?view=alarms",
+      "chosenIconUrl": "https://ais-pre-cwiug3ut2x2xj365bh35r2-156919695677.europe-west2.run.app/pwa-192x192.png"
+    }
+  ],
+  "generatorApp": "bubblewrap-cli",
+  "webManifestUrl": "https://ais-pre-cwiug3ut2x2xj365bh35r2-156919695677.europe-west2.run.app/manifest.json",
+  "fallbackType": "customtabs",
+  "features": {
+    "locationDelegation": {
+      "enabled": true
+    }
+  },
+  "orientation": "any"
+}

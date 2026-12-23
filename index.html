@@ -3,6 +3,18 @@
 <head>
 <meta charset="utf-8">
 <title>Kenji</title>
+<meta name="description" content="Voice assistant with glowing red animated robot eyes, timers, alarms, stopwatch, weather, camera vision, and Uno.">
+<meta property="og:title" content="Kenji">
+<meta property="og:description" content="Voice assistant with glowing red animated robot eyes, timers, alarms, stopwatch, weather, camera vision, and Uno.">
+<meta name="theme-color" content="#000000">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Kenji">
+<link rel="manifest" href="/manifest.json">
+<link rel="icon" type="image/svg+xml" href="/icon.svg">
+<link rel="icon" type="image/png" sizes="192x192" href="/pwa-192x192.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
 <meta name="claude:search" content="Kenji is a voice assistant with a black screen and two glowing red cartoon eyes that blink, look around and show emotions. Say Kenji to wake it, then ask for answers, timers, a stopwatch or Google images. Like an Alexa replacement with an animated robot face. It also chats, sees through the camera and plays Uno with touchscreen cards.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>
@@ -116,6 +128,10 @@ a.ar{color:#fff;text-decoration:none}
 .card.pl{transform:translateY(-12px);box-shadow:0 0 14px #fff}.card.dim{opacity:.5}.card.glow{box-shadow:0 0 18px #ff1a1a}
 #upick,#uwin{position:absolute;inset:0;background:rgba(0,0,0,.8);display:flex;align-items:center;justify-content:center;gap:16px;border-radius:24px 24px 0 0;z-index:2}
 .cp{width:64px;height:64px;border-radius:50%;border:3px solid #fff;cursor:pointer;padding:0}
+#pwa-box{display:flex;flex-direction:column;align-items:center;gap:10px;width:100%;padding-top:16px;border-top:1px solid #222;text-align:center}
+#pwa-btn{background:#ff1a1a;color:#000;font-weight:600;padding:12px 24px;border-radius:24px;border:0;font:600 17px system-ui,sans-serif;cursor:pointer}
+#pwa-tip{color:#aaa;font:14px/1.45 system-ui,sans-serif;max-width:340px}
+#off-ind{position:fixed;bottom:calc(env(safe-area-inset-bottom,0px) + 96px);left:50%;transform:translateX(-50%);z-index:25;background:rgba(34,8,8,.92);color:#ff6b6b;border:1px solid rgba(255,26,26,.45);border-radius:18px;padding:6px 14px;font:500 13px system-ui,sans-serif;pointer-events:none;white-space:nowrap}
 </style>
 </head>
 <body>
@@ -123,6 +139,7 @@ a.ar{color:#fff;text-decoration:none}
 <div id="t"></div>
 <div id="tb" hidden><input id="tbi" placeholder="Type to Kenji" autocomplete="off"><button id="tbs" class="ic sm" aria-label="Send"><svg viewBox="0 0 24 24"><path d="M4 12l16-8-6 16-3-7z"/></svg></button></div>
 <div id="cap" hidden></div>
+<div id="off-ind" hidden>Offline mode — cached app active</div>
 <div id="chd" hidden></div>
 <video id="cam" autoplay playsinline muted hidden></video>
 <div id="ov" hidden>
@@ -146,6 +163,7 @@ a.ar{color:#fff;text-decoration:none}
 </div>
 <div id="p-set" class="pane">
 <div class="hf"><input id="gk" type="password" placeholder="Gemini API key (kept on this device only)" autocomplete="off"><input id="pk" type="password" placeholder="Pollinations key (optional, free at enter.pollinations.ai)" autocomplete="off"><button id="gksave" class="ic fab" aria-label="Save"><svg viewBox="0 0 24 24"><path d="M5 13l4 4L19 7" style="stroke:#000;stroke-width:2.6;fill:none"/></svg></button></div>
+<div id="pwa-box" hidden><button id="pwa-btn" hidden>Install Kenji App</button><div id="pwa-tip" hidden></div></div>
 </div>
 <div id="p-spotify" class="pane">
 <div id="spc" class="hf" hidden><input id="spuri" readonly aria-label="Redirect link"><input id="spid" placeholder="Spotify Client ID"><button id="spcon" class="ic fab" aria-label="Connect Spotify"><svg viewBox="0 0 24 24"><path d="M10 14a4 4 0 005.7 0l3-3a4 4 0 00-5.7-5.7l-1 1M14 10a4 4 0 00-5.7 0l-3 3a4 4 0 005.7 5.7l1-1" style="stroke:#000;stroke-width:2.2;fill:none"/></svg></button></div>
@@ -529,12 +547,16 @@ function speakSam(t,end){
     const smp=whoNow=='a'?(samA=samA||new S({speed:70,pitch:38,throat:160,mouth:100})):whoNow=='c'?(samC=samC||new S({speed:86,pitch:54,throat:105,mouth:175})):(sam=sam||new S({speed:78,pitch:60,throat:120,mouth:130}));
     ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume();
     const parts=(t.match(/[^.!?]+[.!?]*/g)||[t]).map(x=>x.trim()).filter(Boolean);
-    const bufs=parts.map(p=>{let a=smp.buf32?smp.buf32(p):null;if(!a){a=Float32Array.from(smp.buf8(p),v=>(v-128)/128)}return a});
+    const bufs=parts.map(p=>{try{let a=smp.buf32?smp.buf32(p):null;if((!a||!a.length)&&smp.buf8){const b=smp.buf8(p);if(b&&b.length)a=Float32Array.from(b,v=>(v-128)/128)}return a&&a.length?a:null}catch(e){return null}}).filter(Boolean);
+    if(!bufs.length){babble(t,end);return}
     let i=0;
     const next=()=>{
-      if(i>=bufs.length){end();return}
-      const d=bufs[i++],ab=ac.createBuffer(1,d.length,22050);ab.getChannelData(0).set(d);
-      const src=ac.createBufferSource();src.buffer=ab;src.connect(ac.destination);src.onended=next;src.start();
+      try{
+        while(i<bufs.length&&(!bufs[i]||!bufs[i].length))i++;
+        if(i>=bufs.length){end();return}
+        const d=bufs[i++],ab=ac.createBuffer(1,d.length,22050);ab.getChannelData(0).set(d);
+        const src=ac.createBufferSource();src.buffer=ab;src.connect(ac.destination);src.onended=next;src.start();
+      }catch(e){console.warn('SAM playback failed',e);end()}
     };
     try{exprGo(1000*bufs.reduce((n,d)=>n+d.length,0)/22050)}catch(e){}
     next();
@@ -1380,6 +1402,43 @@ async function atlasShortcut(q){
 $('atlb').onclick=()=>AT.on?hideOf('a'):introOf('a');
 $('cvb').onclick=()=>CV.on?hideOf('c'):introOf('c');
 $('duetb').onclick=()=>duetOn?duetStop():duetStart('');
+
+// ---------- Android / PWA install, offline status & launcher shortcuts ----------
+(function pwaInit(){
+  if('serviceWorker' in navigator){
+    addEventListener('load',()=>{navigator.serviceWorker.register('/sw.js',{scope:'/'}).catch(()=>{})});
+  }
+  const box=$('pwa-box'),btn=$('pwa-btn'),tip=$('pwa-tip'),off=$('off-ind');
+  const syncNet=()=>{off.hidden=navigator.onLine!==false};
+  addEventListener('online',syncNet);addEventListener('offline',syncNet);syncNet();
+  const isStandalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+  const isIOS=/iphone|ipad|ipod/.test(navigator.userAgent.toLowerCase());
+  let deferred=null;
+  const render=()=>{
+    if(isStandalone()){box.hidden=true;return}
+    if(deferred){box.hidden=false;btn.hidden=false;btn.textContent='Install Kenji App';tip.hidden=true;return}
+    if(isIOS){box.hidden=false;btn.hidden=false;btn.textContent='Add to Home Screen';tip.hidden=true;return}
+    box.hidden=false;btn.hidden=true;tip.hidden=false;tip.textContent='To install as an app on Android, open this page in Chrome and tap Menu → Add to Home screen (or Install app).';
+  };
+  addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;render()});
+  addEventListener('appinstalled',()=>{deferred=null;box.hidden=true});
+  btn.onclick=async()=>{
+    if(deferred){
+      deferred.prompt();
+      try{await deferred.userChoice}catch(e){}
+      deferred=null;render();
+    }else if(isIOS){
+      tip.hidden=!tip.hidden;
+      tip.textContent='In Safari, tap Share and choose Add to Home Screen.';
+    }
+  };
+  render();
+  try{
+    const v=new URLSearchParams(location.search).get('view');
+    if(v==='uno')setTimeout(()=>unoStart(false),300);
+    else if(v==='alarms')setTimeout(()=>openOv('alarms'),300);
+  }catch(e){}
+})();
 </script>
 </body>
 </html>

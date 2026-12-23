@@ -1,0 +1,12 @@
+{
+  "name": "Kenji",
+  "description": "A voice assistant with a black screen and glowing red animated cartoon eyes that blink, look around, show emotions, handle timers/alarms/stopwatch, chat, see through the camera, check weather, and play Uno.",
+  "requestFramePermissions": [
+    "microphone",
+    "camera",
+    "geolocation"
+  ],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

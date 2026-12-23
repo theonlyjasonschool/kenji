@@ -1,0 +1,49 @@
+{
+  "id": "/",
+  "name": "Kenji",
+  "short_name": "Kenji",
+  "description": "Voice assistant with glowing red animated robot eyes, timers, alarms, stopwatch, weather, camera vision, and Uno.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#000000",
+  "theme_color": "#000000",
+  "categories": ["productivity", "utilities", "games"],
+  "icons": [
+    {
+      "src": "/pwa-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/pwa-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/pwa-maskable-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Play Uno",
+      "short_name": "Uno",
+      "description": "Start a game of Uno with Kenji",
+      "url": "/?view=uno",
+      "icons": [{ "src": "/pwa-192x192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Alarms & Timers",
+      "short_name": "Alarms",
+      "description": "Open Kenji alarms and timers",
+      "url": "/?view=alarms",
+      "icons": [{ "src": "/pwa-192x192.png", "sizes": "192x192" }]
+    }
+  ]
+}
